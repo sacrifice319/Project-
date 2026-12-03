@@ -1,0 +1,5 @@
+# Hepsi opsiyonel; hiçbiri API key istemez.
+pyttsx3          # cevapları sesli okuma (çevrimdışı)
+SpeechRecognition  # sesle komut verme
+pyaudio          # mikrofon erişimi
+pyperclip        # web modunda promptu panoya kopyalama
