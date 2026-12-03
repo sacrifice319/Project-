@@ -34,3 +34,20 @@ Bu sohbete Claude Code'dan da devam edebilirsiniz: `claude --resume $(cat ~/.jar
 
 > `--full-access` Jarvis'e bilgisayarınızda dosya değiştirme ve komut çalıştırma
 > yetkisi verir; bunu sadece güvendiğiniz klasörde kullanın.
+
+## 📱 Telefon (APK)
+`jarvis/android` klasöründeki uygulama, GitHub Actions tarafından otomatik
+derlenir: GitHub → **Actions** → **Jarvis APK** → son çalışma → **Jarvis-APK**
+dosyasını indirin, zip'i açın, `Jarvis.apk`'yı telefona kurun
+("bilinmeyen kaynaklara izin ver" gerekir).
+
+İki mod:
+- **Claude uygulaması:** Konuştuğunuz/yazdığınız prompt telefondaki Claude
+  uygulamasına gönderilir (panoya da kopyalanır). Key gerekmez.
+- **Bilgisayar:** Bilgisayarda `python jarvis.py --server --full-access`
+  çalıştırın; ekrandaki adres ve şifreyi uygulamaya girin. Prompt bilgisayarınızda
+  Claude Code ile çalışır (dosyalar, komutlar), cevap telefonda sesli okunur.
+  Telefon ve bilgisayar aynı Wi‑Fi'da olmalı (dışarıdan erişim için Tailscale).
+
+İpucu: Telefon ayarlarında **Varsayılan dijital asistan** olarak Jarvis'i
+seçebiliyorsanız, ana tuşa uzun basınca direkt dinlemeye başlar.
