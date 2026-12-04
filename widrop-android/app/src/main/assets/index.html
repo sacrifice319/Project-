@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>WiDrop</title>
+<style>
+  :root { --accent:#2563eb; --bg:#f3f4f6; --card:#fff; --text:#111827; --muted:#6b7280; --line:#e5e7eb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0b0f17; --card:#161b26; --text:#f3f4f6; --muted:#9ca3af; --line:#273042; }
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+         background:var(--bg); color:var(--text); padding:16px; padding-bottom:40px; }
+  header { display:flex; align-items:center; gap:10px; margin:4px 0 16px; }
+  header .dot { width:10px; height:10px; border-radius:50%; background:#22c55e; flex:none; }
+  header .dot.off { background:#ef4444; }
+  header h1 { font-size:20px; margin:0; }
+  header small { color:var(--muted); display:block; font-size:13px; }
+  .card { background:var(--card); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:17px; margin:0 0 12px; }
+  .drop { display:block; border:2px dashed var(--accent); border-radius:14px; padding:22px;
+          text-align:center; color:var(--accent); font-weight:600; cursor:pointer; }
+  .drop.over { background:rgba(37,99,235,.08); }
+  .drop input { display:none; }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+  .row:first-child { border-top:none; }
+  .row .info { flex:1; min-width:0; }
+  .row .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; }
+  .row .meta { color:var(--muted); font-size:13px; }
+  .btn { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:9px 14px;
+         font-size:15px; font-weight:600; text-decoration:none; cursor:pointer; flex:none; }
+  .btn.ghost { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-top:6px; }
+  .bar > i { display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
+  .empty { color:var(--muted); font-size:14px; }
+  .msgs { max-height:320px; overflow-y:auto; margin-bottom:10px; }
+  .msg { padding:8px 12px; border-radius:12px; margin-bottom:8px; background:var(--bg);
+         white-space:pre-wrap; word-break:break-word; }
+  .msg.mine { background:rgba(37,99,235,.15); }
+  .msg .from { font-size:12px; color:var(--muted); display:flex; justify-content:space-between; gap:8px; }
+  .msg .from button { background:none; border:none; color:var(--accent); font-size:12px; padding:0; cursor:pointer; }
+  .compose { display:flex; gap:8px; }
+  .compose textarea { flex:1; resize:none; border:1px solid var(--line); border-radius:10px; padding:10px;
+                      font:inherit; background:var(--bg); color:var(--text); min-height:44px; }
+  .name-edit { color:var(--muted); font-size:13px; margin-top:8px; }
+  .name-edit a { color:var(--accent); }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#111827; color:#fff;
+           padding:10px 16px; border-radius:20px; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; }
+  .toast.show { opacity:.95; }
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" id="dot"></span>
+  <div>
+    <h1 id="device">WiDrop</h1>
+    <small id="conn">Bağlanıyor…</small>
+  </div>
+</header>
+
+<div class="card">
+  <h2>Telefondan al</h2>
+  <div id="files"><div class="empty">Android telefonda paylaşılan dosya yok.</div></div>
+</div>
+
+<div class="card">
+  <h2>Telefona gönder</h2>
+  <label class="drop" id="drop">
+    Fotoğraf veya dosya seç
+    <input type="file" id="picker" multiple>
+  </label>
+  <div id="uploads"></div>
+</div>
+
+<div class="card">
+  <h2>Mesajlar / pano</h2>
+  <div class="msgs" id="msgs"><div class="empty" id="noMsg">Henüz mesaj yok.</div></div>
+  <div class="compose">
+    <textarea id="text" rows="1" placeholder="Metin veya bağlantı yaz…"></textarea>
+    <button class="btn" id="send">Gönder</button>
+  </div>
+  <div class="name-edit">Adınız: <b id="me"></b> · <a href="#" id="rename">değiştir</a></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var K = new URLSearchParams(location.search).get('k') || '';
+  var $ = function (id) { return document.getElementById(id); };
+  var since = 0, failures = 0, lastFilesKey = '';
+
+  function defaultName() {
+    var ua = navigator.userAgent;
+    if (/iPhone/.test(ua)) return 'iPhone';
+    if (/iPad/.test(ua)) return 'iPad';
+    if (/Macintosh/.test(ua)) return 'Mac';
+    if (/Android/.test(ua)) return 'Android';
+    return 'Tarayıcı';
+  }
+  var me = localStorage.getItem('widrop_name') || defaultName();
+  $('me').textContent = me;
+  $('rename').onclick = function (e) {
+    e.preventDefault();
+    var n = prompt('Görünecek adınız:', me);
+    if (n && n.trim()) { me = n.trim().slice(0, 40); localStorage.setItem('widrop_name', me); $('me').textContent = me; }
+  };
+
+  function toast(t) {
+    var el = $('toast'); el.textContent = t; el.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+  function size(b) {
+    if (b < 0 || b == null) return '';
+    var u = ['B', 'KB', 'MB', 'GB'], i = 0;
+    while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+    return (i ? b.toFixed(1) : b) + ' ' + u[i];
+  }
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function api(p) { return p + (p.indexOf('?') < 0 ? '?' : '&') + 'k=' + encodeURIComponent(K); }
+
+  // ---------------- durum yoklama
+  function poll() {
+    fetch(api('/api/state?since=' + since), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (s) {
+        failures = 0;
+        $('dot').classList.remove('off');
+        $('device').textContent = s.device;
+        $('conn').textContent = 'Bağlı · aynı Wi-Fi üzerinden';
+        renderFiles(s.files);
+        s.messages.forEach(addMsg);
+      })
+      .catch(function () {
+        failures++;
+        $('dot').classList.add('off');
+        $('conn').textContent = 'Bağlantı yok — Android uygulaması açık mı, aynı Wi-Fi\'de misiniz?';
+      })
+      .then(function () { setTimeout(poll, failures ? 3000 : 1500); });
+  }
+
+  function renderFiles(files) {
+    var key = JSON.stringify(files);
+    if (key === lastFilesKey) return;
+    lastFilesKey = key;
+    var box = $('files');
+    if (!files.length) { box.innerHTML = '<div class="empty">Android telefonda paylaşılan dosya yok.</div>'; return; }
+    box.innerHTML = files.map(function (f) {
+      var viewable = /^(image|video|audio|text)\/|pdf$/.test(f.mime);
+      return '<div class="row"><div class="info"><div class="name">' + esc(f.name) + '</div>' +
+        '<div class="meta">' + size(f.size) + '</div></div>' +
+        (viewable ? '<a class="btn ghost" target="_blank" href="' + api('/dl/' + f.id + '?inline=1') + '">Aç</a>' : '') +
+        '<a class="btn" href="' + api('/dl/' + f.id) + '" download>İndir</a></div>';
+    }).join('');
+  }
+
+  function addMsg(m) {
+    since = Math.max(since, m.id);
+    var no = $('noMsg'); if (no) no.remove();
+    var box = $('msgs');
+    var d = document.createElement('div');
+    d.className = 'msg' + (m.from === me ? ' mine' : '');
+    var t = new Date(m.time);
+    var hh = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+    d.innerHTML = '<div class="from"><span>' + esc(m.from) + ' · ' + hh + '</span><button>Kopyala</button></div>';
+    var body = document.createElement('div');
+    body.innerHTML = esc(m.text).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    d.appendChild(body);
+    d.querySelector('button').onclick = function () { copy(m.text); };
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function copy(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast('Kopyalandı'); }, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      try { document.execCommand('copy'); toast('Kopyalandı'); } catch (e) { toast('Kopyalanamadı'); }
+      ta.remove();
+    }
+  }
+
+  // ---------------- mesaj gönder
+  function sendMsg() {
+    var t = $('text').value.trim();
+    if (!t) return;
+    fetch(api('/api/message?from=' + encodeURIComponent(me)), { method: 'POST', body: t,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+      .then(function (r) { if (!r.ok) throw 0; $('text').value = ''; })
+      .catch(function () { toast('Mesaj gönderilemedi'); });
+  }
+  $('send').onclick = sendMsg;
+  $('text').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+  });
+
+  // ---------------- dosya yükle
+  var queue = [], busy = false;
+  function enqueue(list) {
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      var row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = '<div class="info"><div class="name">' + esc(f.name) + '</div>' +
+        '<div class="meta">' + size(f.size) + ' · bekliyor</div><div class="bar"><i></i></div></div>';
+      $('uploads').prepend(row);
+      queue.push({ file: f, row: row });
+    }
+    next();
+  }
+  function next() {
+    if (busy || !queue.length) return;
+    busy = true;
+    var job = queue.shift(), f = job.file;
+    var meta = job.row.querySelector('.meta'), bar = job.row.querySelector('.bar > i');
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', api('/api/upload?name=' + encodeURIComponent(f.name)));
+    xhr.setRequestHeader('Content-Type', f.type || 'application/octet-stream');
+    xhr.upload.onprogress = function (e) {
+      if (!e.lengthComputable) return;
+      var p = Math.round(e.loaded * 100 / e.total);
+      bar.style.width = p + '%';
+      meta.textContent = size(f.size) + ' · %' + p;
+    };
+    xhr.onload = function () {
+      if (xhr.status === 200) { bar.style.width = '100%'; meta.textContent = size(f.size) + ' · gönderildi ✓'; }
+      else { meta.textContent = 'Hata: ' + (xhr.responseText || xhr.status); }
+      done();
+    };
+    xhr.onerror = function () { meta.textContent = 'Bağlantı hatası'; done(); };
+    xhr.send(f);
+    function done() { busy = false; next(); }
+  }
+  $('picker').onchange = function () { enqueue(this.files); this.value = ''; };
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (e) { if (e.dataTransfer.files.length) enqueue(e.dataTransfer.files); });
+
+  poll();
+})();
+</script>
+</body>
+</html>
