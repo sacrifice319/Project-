@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ekolayzır</string>
+    <string name="channel_name">Ekolayzır çalışıyor</string>
+    <string name="notif_title">Ekolayzır açık</string>
+    <string name="notif_text">Ayarlamak için dokunun</string>
+    <string name="turn_off">Kapat</string>
+    <string name="graph_description">Ekolayzır frekans grafiği; noktaları sürükleyerek bantları ayarlayın</string>
+</resources>

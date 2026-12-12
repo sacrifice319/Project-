@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.ekolayzir.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.ekolayzir.app'
+        // DynamicsProcessing ses efekti Android 9 (API 28) ile geldi.
+        minSdk 28
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        // Yan yükleme (sideload) anahtarı: her derleme aynı imzayla çıksın ki
+        // yeni sürüm eskisinin üzerine kurulabilsin. Play Store için kullanmayın.
+        sideload {
+            storeFile file('ekolayzir-sideload.jks')
+            storePassword 'ekolayzir'
+            keyAlias 'ekolayzir'
+            keyPassword 'ekolayzir'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.sideload
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
