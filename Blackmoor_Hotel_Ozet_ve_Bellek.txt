@@ -1,0 +1,318 @@
+=====================================================================
+ BLACKMOOR HOTEL (Roblox) — ŞU ANA KADAR YAPILANLAR VE BELLEK
+ Hazırlanma tarihi: 13 Aralık 2026
+ Kaynak: "Blackmoor Hotel Roblox oyunu" oturumu (13.12.2026, 06:29–14:54),
+ o oturumun 3 otomatik özeti (10:34, 12:49, 13:31) ve bilgisayarındaki
+ Claude belleğine yazılan notlar.
+=====================================================================
+
+---------------------------------------------------------------------
+1) OYUNUN KONUSU
+---------------------------------------------------------------------
+- Ad: BLACKMOOR HOTEL. Hikâye modlu Roblox korku oyunu.
+- Ton: karanlık ve gerilimli; kan ve vahşet yok. İsimler İngilizce.
+  1–6 oyuncu, okul gezisindeki öğrencileri oynuyor.
+- Hikâye: okul gezisi sırasında otobüs fırtınada bozulur. Grup patikadan
+  lanetli motele gider. Öğrenciler kaybolur. Oyuncular sırrı çözüp kaçar.
+- Karakterler:
+  * Mr. Doyle: otobüs şoförü
+  * Mr. Grant: öğretmen. Gizlice 1974'teki 13. misafir ve tek hayatta
+    kalan kişi.
+  * Ava ve Leo: öğrenciler
+  * Silas Crane: kötü karakter. 1974'ün bellboy'u; kırmızı üniforma,
+    porselen maske, balta ve gıcırdayan bagaj arabası.
+
+---------------------------------------------------------------------
+2) ÇALIŞMA KURALLARI (senin koyduğun kurallar)
+---------------------------------------------------------------------
+- Bütün modeller senin bilgisayarındaki Blender'da elle yapılıyor.
+  Bağlantı soket köprüsüyle kuruluyor: 127.0.0.1:9876, blender_bridge.py.
+  Bu script Blender her yeniden açıldığında tekrar çalıştırılmalı.
+- Her model için genelde 5 numaralı seçenek hazırlanıyor. Sen birini
+  seçiyorsun, diğerleri siliniyor. Patika için 20 seçenek yapıldı.
+- "blender-creature" zip skill'inin kuralları uygulanıyor:
+  * koleksiyon adı COL_<Ad>, ön yüz −Y, orijin zeminin ortası
+  * mesh başına en fazla 20 bin üçgen
+  * çok açılı kontrol sayfası ve hex renk paleti
+  * FBX ayarları: global_scale 0.01, FBX_SCALE_ALL
+- Hunyuan3D adımı atlanıyor. Sebebi: bilgisayarda NVIDIA ekran kartı yok,
+  yalnızca AMD Vega 8 var.
+- Yerleşim hassas kontrol ediliyor: havada kalan parça olmayacak, toprağa
+  gömülen parça olmayacak ("taşma aşağıda kalma istemiyorum"). Ağaçlar
+  yola ve patikaya taşmayacak.
+- Önizlemeler EEVEE ile alınıyor; Cycles bu bilgisayarda çok yavaş.
+- İndirme ve kurulum için senin onayın gerekiyor.
+- Ücretli bulut servisleri (ForgeGUI kredisi gibi) onaysız kullanılmıyor.
+- Yüklemeler yalnızca onaylı klasörden yapılıyor:
+  C:\Users\berka\OneDrive\Belgeler\BlackmoorExport
+  Asset yüklemeleri hesabında kalıcı olarak duruyor.
+- Studio'da değişikliklerin kaybolmaması için File → Save to Roblox ile
+  kaydetmen gerekiyor. Bu her seferinde hatırlatıldı.
+
+---------------------------------------------------------------------
+3) YAPILANLAR (zaman sırasıyla)
+---------------------------------------------------------------------
+A. Sabah (yaklaşık 06:30–10:30)
+ - Okul otobüsü yapıldı (senin referans sayfandan, tek model).
+ - Ağaç: V2 koyu ladin seçildi.
+ - Tabela: V2 seçildi. 1970'ler tarzı "Blackmoor Motor Hotel" direk
+   tabelası; ampullü ok ve VACANCY neonu var.
+ - Giriş sineması yapıldı: otobüs ormandaki yolda ilerliyor, bozuluyor,
+   otelin tabelası gösteriliyor.
+ - Yol: 5 seçenekten 5 numara "Wet Forest" seçildi (asset 81710399885741).
+   workspace.Blackmoor_Road içinde 41 yol parçası var.
+ - Sokak lambası: 2 numara "Double T" seçildi (asset 110944466290832).
+   Yol boyunca 16 lamba var, hep açık. Işık ayarı 5 numara: soğuk beyaz,
+   gölgeli. Gölgelerin performansa maliyeti var.
+ - Zemin: 2 numaralı yeşil çim, kısa boylu (GrassLength 0.4).
+ - Yol altında kum görünme sorunu düzeltildi: yolun altı kaya yapıldı.
+ - Patika: 20 seçenekten 10 numara, altıgen taş döşeme seçildi.
+
+B. Otel ve patika (yaklaşık 10:30–12:50)
+ - Otel, verdiğin referans sayfasından Blender'da yapıldı (asset
+   92011355409478). Özellikleri:
+   * iki katlı, U şeklinde motel
+   * turuncu sıva duvarlar, kırmızı kapılar, pirinç numaralı plakalar
+     (101–118 ve 201–218)
+   * jaluzili pencereler ve klimalar
+   * kemerler ve sütunlar, üst kat korkulukları, 3 merdiven
+   * kırma çatı, apliklerle birlikte 39 ışık, projektörler
+   * otopark çizgileri ve "COMPACT" yazısı, sarı ve kırmızı kaldırımlar,
+     saksılar
+   Havada kalan parça yok, toplam yaklaşık 52 bin üçgen.
+ - Patika yoldan otele kadar uzun ve kıvrımlı yapıldı. Yönünü
+   ReplicatedStorage.BlackmoorTrail modülü belirliyor; uzunluğu 265 stud.
+ - Patikanın etrafına 230 ladin ağacı dikildi
+   (workspace.Blackmoor_TrailForest).
+ - Fener: 5 seçenekten 4 numara, taş sütunlu fener seçildi
+   (asset 113919564514778). Patika boyunca 13 fener var
+   (workspace.Blackmoor_TrailLanterns). Hiçbiri havada kalmıyor.
+ - Düzeltilen sorunlar:
+   * Patika başı yerden yüksekti; arazi düzeltildi.
+   * Ağaçlar yola ve patikaya taşıyordu; 3 tur kontrol yapıldı, çakışma 0.
+   * Patika girişinin ortasındaki yol direği kaldırıldı.
+ - Ekranın saniyede bir kaydedildi; gösterdiğin sorunlar bu kayıttan
+   izlendi.
+ - BAGLANTI_KURULUMU.md hazırlandı: başka bir yapay zekânın aynı
+   MCP/Blender bağlantısını kurabilmesi için Türkçe rehber.
+ - blender-creature-skill.zip sana geri gönderildi.
+
+C. Patika, çit ve resepsiyon (yaklaşık 12:50–14:00)
+ - Patika tek parça, eksiksiz bir döşemeye çevrildi. Parçalı hâlinde
+   ekler ve iç içe geçmeler vardı. Sürümler:
+   v1 127053456313579, v2 103464577870708, v3 91851415406477,
+   v4 108913645176356, v5 105025522672784, v6 95686420950505 (son sürüm).
+ - Patikanın yanındaki çimenler temizlenip toprak yapıldı. Boşluklar
+   altıgen taşlarla dolduruldu.
+ - Çit: 5 seçenekten 2 numara seçildi; taş bordür üstünde dövme demir
+   parmaklık (asset 98403266764330). Her yanda 25 direk ve 24 panel var
+   (workspace.Blackmoor_TrailFence).
+ - Çitin içinde hiç toprak görünmesin diye patika yoldan otoparka kadar
+   aynı genişliğe (21 stud) getirildi. Fenerler taşların üstüne oturtuldu.
+ - Bir hata düzeltildi: patikanın çarpışması ormanın üstünde görünmez bir
+   zemin oluşturuyordu. Çarpışma, görünmez yürüme bloklarıyla yeniden
+   yapıldı.
+ - Hassas kontrollerin hepsi 0 çıktı: boşluk, havada kalma, gömülme ve
+   çakışma yok.
+ - Lobi için 5 seçenek hazırlandı. Sonra senin gönderdiğin modern
+   resepsiyon referansı uygulandı:
+   * iki mermer masa, altın renkli LED
+   * "one world / one destination" yazısı
+   * sarkıt lambalar, yanında mavi bekleme odası
+ - Resepsiyon (ofis) 3 numaralı alana konuldu: otoparkın önü, patika
+   ucunun yanı. Kapısı kısa kenarda ve üstünde kırmızı neon "OFFICE"
+   yazısı var. Kullanılan asset 97582848583530. İlk yükleme
+   80701858459210 tek renk çıktığı için kullanılmadı.
+ - Yer açmak için bir ağaç kaldırıldı. Silinmedi;
+   ServerStorage.Blackmoor_RemovedTrees içinde duruyor.
+
+D. Hikâye ve odalar (yaklaşık 14:00–14:54)
+ - Otelin içi henüz yok. 36 kapı yalnızca süs; açılmıyor. İçi olan tek
+   bina ofis.
+ - Hikâye akışı taslağı yazıldı; kararlar aşağıda 4. bölümde.
+ - Oda referansı alındı: 70'ler motel odası.
+ - Motel odası Blender'da yapıldı:
+   * iç ölçü 3,8 × 5,8 m, tavan 2,75 m
+   * 4 yatak düzeni (1, 2, 3 ve 4 kişilik)
+   * giriş ve banyo kapıları ayrı parça, E ile açılabilecek
+   * havada kalan parça yok, düzen başına 4.200–4.800 üçgen
+ - Odalar HENÜZ Studio'ya aktarılmadı.
+
+---------------------------------------------------------------------
+4) HİKÂYE KARARLARI
+---------------------------------------------------------------------
+Kesinleşenler:
+ - Lobi oyun boyunca modern kalacak; terk edilmiş hâline dönüşmeyecek.
+ - Oyun tek oturumda, 25–35 dakikada oynanacak. Kayıt sistemi yok.
+ - Öğrenci NPC'ler: 4 kız + 4 erkek = 8 kişi (onayladın).
+   * 4 oda, her odada 2 kişi; 2 kız odası, 2 erkek odası.
+ - 5. oda oyuncuların odası:
+   * 1–4 oyuncu kalabiliyor (en fazla 4).
+   * Yatak sayısı oyuncu sayısına göre değişiyor.
+ - Resepsiyonda anahtar alma:
+   * Önce NPC'ler ikili gruplar hâlinde, her oyunda farklı bir sırayla
+     anahtarlarını alıyor.
+   * Sonra her oyuncu görevliye yaklaşıp E tuşuyla kendi anahtarını
+     alıyor; anahtar kendiliğinden verilmiyor.
+ - Oda numaraları her oyunda rastgele veriliyor; alt katta da üst katta
+   da çıkabiliyor. Öneri: dağıtım, ölçüsü odaya uyan 12 kanat odası
+   arasından yapılsın: 101–103, 108–110, 201–203, 208–210.
+ - Kapılar E ile açılıyor; kilitli kapıda "kilitli" uyarısı çıkıyor.
+   Bütün etkileşimler E tuşuyla.
+ - İlk gece herkes uyuyor. Sabah, rastgele seçilen bir odadaki 2 NPC
+   kaybolmuş oluyor; her oyunda farklı oda. Oyuncular o odaya
+   yönlendiriliyor ve diğer NPC'lerden kaybolma haberini alıyor.
+
+Hâlâ açık olanlar:
+ - Mr. Grant'in sonu. Seçenekler:
+   * otelde kalır / yoklamada eksik çıkar
+   * Silas'la birlikte kötü kalır
+   * kurtarıcı olur
+ - İlk geceden sonraki kaybolmalar.
+
+Bölüm taslağı (onaylanmadı, yalnızca taslak):
+ 0. Giriş sineması (hazır): fırtına, otobüs bozulur.
+ 1. Patika: Mr. Doyle otobüste kalır. Mr. Grant "Bu yolu biliyorum"
+    diyerek grubu götürür. Arkada fenerler söner; ağaçların arasında
+    Silas'ın silueti görünür.
+ 2. Resepsiyon: zil çalınır, kimse gelmez. Misafir defterinin son
+    satırında kırmızı mürekkeple "Room 113 – E. Grant – 1974" yazar.
+    Anahtar panosunda 113'ün kancası boştur.
+ 3. İlk gece: ışıklar titreşir, saatler 3:13'te durur, kaybolma olur.
+ 4. Arama:
+    * Silas bagaj arabasıyla devriye gezer; oyuncular dolaplara ve yatak
+      altlarına saklanır.
+    * Depoda maymuncuk anahtar ve 1974 tarihli bir gazete kupürü vardır.
+      Kupürdeki fotoğrafta hiç yaşlanmamış Mr. Grant görünür.
+ 5. Oda 113: 1974'te donup kalmıştır, kaybolan öğrenci burada bulunur.
+    Gerçek ortaya çıkar ve yüzleşme olur.
+ 6. Kaçış: şafakta patikadan otobüse kaçılır. Mr. Doyle otobüsü
+    çalıştırmıştır. Sonda yoklama yapılır.
+
+---------------------------------------------------------------------
+5) SIRADAKİ İŞLER
+---------------------------------------------------------------------
+ - Önce motel odası modelini onaylaman gerekiyor. Oturum en son
+   "Bu odayla devam edeyim mi?" diye sordu.
+ - Otelin kanat bloklarındaki dolu duvarlar oyulacak ve odalar içine
+   yerleştirilecek.
+ - Kapı ve anahtar sistemi yazılacak: E tuşu, kilitli uyarısı, rastgele
+   oda dağıtımı.
+ - NPC'ler, resepsiyon görevlisi ve ilk gece / sabah kaybolma akışı
+   yapılacak.
+ - Sonra: karakter modelleri (önce Silas Crane), Silas'ın devriye ve
+   kovalama yapay zekâsı, saklanma noktaları, atmosfer ve sesler.
+ - UNUTMA: Studio'da File → Save to Roblox ile kaydet.
+
+---------------------------------------------------------------------
+6) ÖNEMLİ TEKNİK BİLGİLER
+---------------------------------------------------------------------
+ - Studio id: 52d4a067-3ed7-4513-8d61-6b7bbbfef518. Place adı "123412".
+   Roblox kullanıcı id'si: 2374280988.
+ - Blender scratchpad klasörü:
+   C:\Users\berka\AppData\Local\Temp\claude\s\103522006749\scratchpad
+ - Blender'a komut gönderme:
+   python bsend.py lib.py lib2.py lib3.py lib4.py lib5.py lib6.py stage.py <script>.py
+ - Bridge script'i ve yardımcı kütüphaneler:
+   C:\Users\berka\.claude\skills\blender-roblox-modeling\scripts\
+ - Roblox Studio MCP ayarı:
+   "Roblox_Studio": {"type":"stdio","command":"cmd.exe",
+     "args":["/c","cd /d %LOCALAPPDATA%\\Roblox && .\\mcp.bat"]}
+ - Asset yükleme akışı:
+   1. Open Cloud ile POST /assets/v1/assets
+   2. GET /assets/v1/operations/<id> ile işlenmesini bekle
+   3. insert_asset ile ekle, PackageLink'i kaldır, hizala
+   Eklenen modeller 180° dönük geliyor.
+ - Birden fazla malzemeli model, malzeme başına ayrı mesh olarak dışa
+   aktarılmalı. Yoksa Roblox modeli tek renk yapıyor.
+ - Studio'nun screen_capture aracı boş görüntü verebiliyor. O zaman
+   computer-use app_screenshot kullanılıyor.
+ - Oyun (Play) açıkken Studio'da düzenleme yapılamıyor; önce Play
+   durdurulmalı.
+ - Yedekler ServerStorage içinde:
+   * Blackmoor_Trail_Tiles_Backup
+   * RoadTile32_Details_WithPosts_Backup
+   * Blackmoor_RemovedTrees
+ - Oturumun tam kaydı (JSONL) bilgisayarında:
+   C:\Users\berka\.claude\projects\C--Users-berka-AppData-Local-Claude-Data-claude-pzs8sxrjxfjjc-scratch-workspaces-6f9da9a5-f47d-4dc0-a8df-01f56586a3f9-a2fd347d-2ab1-4f5e-916b-bbe6643469d7-scratch-2026-12-13-54eed4\d87e8d70-ddb9-4269-a87f-b56ed94de8e3.jsonl
+
+=====================================================================
+ 7) BELLEK (HAFIZA) DOSYALARI — oturumun yazdığı hâliyle
+ Bu dosyalar bilgisayarındaki şu klasörde duruyor:
+ C:\Users\berka\.claude\projects\C--Users-berka-AppData-Local-Claude-Data-claude-pzs8sxrjxfjjc-scratch-workspaces-6f9da9a5-f47d-4dc0-a8df-01f56586a3f9-a2fd347d-2ab1-4f5e-916b-bbe6643469d7-scratch-2026-12-13-54eed4\memory\
+ Not: içerik, oturumun yaptığı okuma ve yazma işlemlerinden yeniden
+ kuruldu. MEMORY.md'den yalnızca Blackmoor satırları gösteriliyor.
+=====================================================================
+
+########## MEMORY.md (Blackmoor satırları) ##########
+- [Blackmoor modeling workflow](blackmoor-modeling-workflow.md) — 5 variants per model in user's Blender, quality techniques, socket bridge
+- [Blackmoor story flow](blackmoor-story-flow.md) — chapter draft + decisions (lobby stays modern, one 25–35 min session); Grant ending & who disappears still open
+
+########## blackmoor-modeling-workflow.md ##########
+---
+name: blackmoor-modeling-workflow
+description: "How the user wants Blackmoor Hotel (Roblox horror game) models made in Blender — 5 variants to pick from, quality techniques"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: d87e8d70-ddb9-4269-a87f-b56ed94de8e3
+---
+
+2026-12-13 update: the user gave a zip (UIverse "claude-roblox-blender-skill") and said to use it for ALL models from now on; installed as the `blender-creature` skill. Its Hunyuan3D image-to-3D step needs an NVIDIA GPU and this PC only has AMD Vega 8 integrated, so models are hand-built but follow its conventions: COL_<Name> collection, front = -Y, 1 Blender unit = 1 stud, multi-view check sheet (perspective/front/back/left/right/top/bottom/wireframe + palette) before export, FBX export with its settings (global_scale 0.01, FBX_SCALE_ALL), one mesh per part. The user also sends reference sheet images and wants the model to match them (the school bus was rebuilt from such a sheet, single model, no 5-variant row that time).
+
+For the Blackmoor Hotel Roblox game, every model is built in the user's open Blender, with **5 numbered variants per model**; the user picks one and that one is kept (others deleted).
+The user rejected the first box-primitive models as bad and asked for real modeling technique.
+
+**Why:** they want to choose designs themselves and expect game-quality assets, not blockouts.
+**How to apply:** follow the `blender-roblox-modeling` skill (~/.claude/skills): profile extrusion, weighted bevel + harden normals, wheel wells/recesses, separate glass/lights/wheels, real-world meters, <20k tris per mesh. Render a labeled preview row + close-ups and send it before asking for a pick. The user's Blender had no BlenderMCP add-on; a small socket bridge script run in Blender's Python Console (port 9876) was used instead — it must be re-run after Blender restarts. Bridge and helper libs are kept in ~/.claude/skills/blender-roblox-modeling/scripts/. The user also wants parts placed without "bozulma" (floating/misaligned parts): follow the `blender-placement` skill and run `validate_assembly` to 0 before showing anything. The user also wants full shading (procedural PBR materials, baked to Color/Roughness/Metalness PNGs for SurfaceAppearance), individual photos of each variant, and a story-cinematic frame showing how variants look in context (stormy night road, flashlight on the sign). Chosen so far (2026-12-13): school bus (from reference), Tree = V2 dark spruce, Sign = V2 1970s "Blackmoor Motor Hotel" pole sign with bulb arrow and VACANCY neon. They want access to a huge model library (~1M); Roblox Creator Store via Roblox Studio MCP was identified as the main source.
+
+**Chosen so far (2026-12-13):** road 5 Wet Forest, lamp 2 Double T (light preset 5), ground preset 2 short grass, trail 10 hex pavers, motel built from the user's reference sheet (asset 92011355409478, trail tile 76443874409469). Trail lantern = V4 stone pillar (asset 113919564514778). Insert_asset may rotate models to face the camera; reset yaw before placing. User checks placement closely: no floating, no sinking, trees must not overhang the road or trail. Use EEVEE for previews (Cycles is too slow on this CPU-only PC).
+
+- 2026-12-13: Trail tiles replaced by ONE seamless hex-paver mesh (asset 103464577870708, trail_cont.py in scratchpad) because the user saw seams/overlaps between tiles and sandy Mud showing. Old tiles kept as ServerStorage.Blackmoor_Trail_Tiles_Backup. Mud near the trail converted to Ground (dark 46,36,28) / Grass. Prefer continuous meshes over repeated tiles for paths.
+- 2026-12-13: Trail v4 (asset 108913645176356) has edge-clipped hexes (no gaps). Grass cleared to soil within ~16 studs of the trail centreline. Fence chosen: V2 iron pickets on stone kerb (asset 98403266764330), ServerStorage Blackmoor_FencePost_Template / Blackmoor_FencePanel_Template, placed in workspace.Blackmoor_TrailFence at lateral ±10.5, 10-stud 3D bays, s=8..L-12; first posts have stone footings. Studio screen_capture can go blank in Play; computer-use app_screenshot of Roblox Studio works as fallback.
+- 2026-12-13: Trail v6 (asset 95686420950505) is full width (half-width 10.6 studs, under the fence kerb) from a straight cut at z=-69.9 (road) to z=-316 (lot edge). Trail meshes CanCollide=false: walking uses invisible slabs in Blackmoor_Trail.TrailCollision (curved MeshPart collision hulls bridged over the forest inside curves). Lanterns sit on paver tops; ramp lanterns (Entry/End) have stone base slabs.
+- 2026-12-13: Office/reception (user's modern reference sheet) placed at site 3 (lot, right of trail end): workspace.Blackmoor_Office, asset 97582848583530, door on the short side facing the trail, OFFICE neon sign. Export must be ONE MESH PER MATERIAL (rc_export2.py merges faces per material) — a multi-material object imports as one single-colour MeshPart. Meshes CanCollide=false; walking/walls use invisible parts in Blackmoor_Office.Collision. Removed tree Spruce_172 -> ServerStorage.Blackmoor_RemovedTrees.
+
+########## blackmoor-story-flow.md ##########
+---
+name: blackmoor-story-flow
+description: Blackmoor Hotel story-flow draft (chapters 0-6) and the user's decisions so far; story is being finalised before room interiors are built
+metadata:
+  type: project
+---
+
+Story flow is being settled BEFORE building hotel room interiors / opening doors (user stopped the room work on 2026-12-13 to do this first, then said "write these down and wait for me").
+
+**Decided by the user (2026-12-13):**
+- Reception/lobby stays MODERN the whole game (no transformation into an abandoned version).
+- One session, ~25–35 minutes, all chapters back to back (no save system).
+
+**First evening / first night design (user, 2026-12-13; "update later", rooms & placement built later):**
+- Student NPCs: 4 girls + 4 boys = 8 (confirmed by the user).
+- Room look = user's reference sheet (session folder file oda_referans.png; original upload C:\Users\berka\.claude\uploads\d87e8d70-ddb9-4269-a87f-b56ed94de8e3\5a50e14b-image.png): 70s motel room, brown walls, popcorn ceiling, maroon carpet, beds with dark-wood headboards + brown quilted spreads + white pillows, nightstand with phone and ceramic lamp, teal curtains over the window, two floral armchairs + round table by the window, dresser with TV, framed landscape painting, door onto the outer walkway with railing. Plan view ~4 m x 6 m, which matches the hotel WING rooms (101-103, 108-110, 201-203, 208-210); back-block rooms are only ~3.1 m deep. 4 NPC rooms, 2 per room, same-gender rooms (2 girls' rooms, 2 boys' rooms).
+- +1 extra room = the players' room. Holds 1–4 players (max 4); number of beds matches the player count (1→1 bed ... 4→4).
+- At reception, BEFORE the players: NPCs walk up in pairs in a random order and take their room keys.
+- Then each real player takes 1 key, not automatically: walk up to the reception clerk and press E.
+- Room numbers are random each game (can be upstairs or downstairs, never the same every time; all rooms identical).
+- Doors are interactable with E; a locked door shows a "locked" message.
+- Everyone sleeps the first night. In the morning the 2 NPCs of one room (random each game) are gone; players are guided to that room and get "they disappeared" info from the other NPCs.
+- All interactions use the E key.
+
+**Still open (user will come back to it):**
+- Mr. Grant's ending (draft options: stays in the hotel / missing at roll call; stays a villain with Silas; becomes the rescuer).
+- Who disappears: first night is now decided (2 NPCs of a random room, see above); later disappearances still open.
+
+**Draft chapters (my proposal, not yet confirmed):**
+0. Intro cinematic (built): storm, school trip, bus breaks down.
+1. Trail: Mr. Doyle stays with the bus; Mr. Grant leads ("I know this road" = first hint). Lanterns go out behind them; masked silhouette (Silas) glimpsed in the trees.
+2. Reception (office): bell rings, nobody comes; guestbook last line in red ink "Room 113 – E. Grant – 1974"; key board: students take keys for 101/102, hook 113 empty.
+3. First night: groups in rooms 101/102, lights flicker, clocks stop at 3:13, someone disappears.
+4. Search: Silas patrols outer walkways with his luggage cart; hiding in wardrobes/under beds; storage room has the cart, a master key, 1974 newspaper clipping with a photo of 13 guests incl. an unaged Mr. Grant.
+5. Room 113: opened with the master key, frozen in 1974, missing student found; truth: Grant is the 13th guest; confrontation.
+6. Escape at dawn back down the trail to the bus (Mr. Doyle got it running); roll call at the end.
+
+Interiors this draft needs: office (built), rooms 101, 102, storage, 113; basement optional. Related: [[blackmoor-modeling-workflow]]
+
+=====================================================================
+ SON
+=====================================================================
