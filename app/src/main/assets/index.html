@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Grafik Lab</title>
+<style>
+  :root{--bg:#fbfaf7;--panel:#fff;--ink:#1f2328;--mute:#6b7280;--line:#e5e2dc;--acc:#0f766e;--acc2:#e0f2ef}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+  #app{display:flex;flex-direction:column;height:100%}
+  header{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+  header .brand{font-weight:700;color:var(--acc);margin-right:6px;white-space:nowrap}
+  .tool{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font-size:13px;white-space:nowrap;color:var(--ink)}
+  .tool.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  #main{flex:1;display:flex;min-height:0}
+  #side{width:300px;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line);min-height:0}
+  #list{flex:1;overflow-y:auto}
+  .item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .item.sel{background:var(--acc2)}
+  .dot{width:16px;height:16px;border-radius:50%;border:2px solid;flex:none;margin-top:2px;cursor:pointer}
+  .item .txt{flex:1;min-width:0;font-size:14px;word-break:break-word}
+  .item .def{color:var(--mute);font-size:12px}
+  .item .err{color:#b91c1c;font-size:12px}
+  .item button{border:none;background:none;color:var(--mute);font-size:16px;padding:0 4px}
+  .item input[type=range]{width:100%;accent-color:var(--acc)}
+  #inbar{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+  #inp{flex:1;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-width:0}
+  #inp:focus{outline:2px solid var(--acc);border-color:transparent}
+  #go{background:var(--acc);color:#fff;border:none;border-radius:8px;padding:0 12px;font-size:15px}
+  #msg{font-size:12px;color:#b91c1c;padding:0 10px 6px;min-height:0}
+  #cv{flex:1;position:relative;min-width:0;touch-action:none}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #fab{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+  #fab button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  #hint{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px;color:var(--mute);pointer-events:none}
+  #help{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:9}
+  #help .box{background:#fff;border-radius:12px;max-width:520px;width:92%;max-height:85%;overflow:auto;padding:16px 18px;font-size:14px;line-height:1.5}
+  #help code{background:#f3f1ec;padding:1px 5px;border-radius:4px}
+  #toggleSide{display:none}
+  @media (max-width:700px){
+    #main{flex-direction:column-reverse}
+    #side{width:100%;height:42%;border-right:none;border-top:1px solid var(--line)}
+    #side.hidden{height:auto}#side.hidden #list{display:none}
+    #toggleSide{display:inline-block}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="brand">Grafik Lab</span>
+    <button class="tool on" data-t="move">✋ Taşı</button>
+    <button class="tool" data-t="point">• Nokta</button>
+    <button class="tool" data-t="line">⟷ Doğru</button>
+    <button class="tool" data-t="segment">— Doğru parçası</button>
+    <button class="tool" data-t="ray">→ Işın</button>
+    <button class="tool" data-t="circle">○ Çember</button>
+    <button class="tool" data-t="midpoint">⊙ Orta nokta</button>
+    <button class="tool" data-t="polygon">△ Çokgen</button>
+    <button class="tool" data-t="intersect">✕ Kesişim</button>
+    <button class="tool" data-t="delete">🗑 Sil</button>
+    <button class="tool" id="undo">↶ Geri al</button>
+    <button class="tool" id="clear">Temizle</button>
+    <button class="tool" id="toggleSide">☰ Cebir</button>
+    <button class="tool" id="helpBtn">? Yardım</button>
+  </header>
+  <div id="main">
+    <div id="side">
+      <div id="list"></div>
+      <div id="msg"></div>
+      <div id="inbar">
+        <input id="inp" placeholder="Giriş: f(x)=x^2, A=(1,2), a=3 ..." autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button id="go">↵</button>
+      </div>
+    </div>
+    <div id="cv">
+      <canvas id="c"></canvas>
+      <div id="hint"></div>
+      <div id="fab">
+        <button id="zin">+</button><button id="zout">−</button><button id="home">⌂</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="help"><div class="box">
+  <h3 style="margin-top:0">Grafik Lab – Komutlar</h3>
+  <p><b>Fonksiyon:</b> <code>f(x)=x^2-2x+1</code>, <code>y=sin(x)</code>, <code>g(x)=a*cos(b x)</code></p>
+  <p><b>Sayı / sürgü:</b> <code>a=2</code> (otomatik sürgü oluşur)</p>
+  <p><b>Nokta:</b> <code>A=(1,2)</code>, <code>B=(a, f(a))</code>, <code>C=A+B</code></p>
+  <p><b>Geometri:</b> <code>Doğru(A,B)</code>, <code>DoğruParçası(A,B)</code>, <code>Işın(A,B)</code>, <code>Çember(A,3)</code>, <code>Çember(A,B)</code>, <code>Çember(A,B,C)</code>, <code>Çokgen(A,B,C)</code>, <code>OrtaNokta(A,B)</code>, <code>Dik(A,d)</code>, <code>Paralel(A,d)</code></p>
+  <p><b>Ölçüm:</b> <code>Uzaklık(A,B)</code>, <code>Eğim(d)</code>, <code>Alan(p)</code>, <code>Çevre(p)</code>, <code>Açı(A,B,C)</code></p>
+  <p><b>Analiz:</b> <code>Türev(f)</code>, <code>İntegral(f,0,2)</code>, <code>Kök(f)</code>, <code>Ekstremum(f)</code>, <code>Kesişim(f,g)</code>, <code>Kesişim(d,c,2)</code></p>
+  <p><b>Fonksiyonlar:</b> sin cos tan asin acos atan sqrt abs ln log exp floor ceil round sign min max, sabitler pi ve e. <code>x(A)</code>, <code>y(A)</code> nokta koordinatları.</p>
+  <p><b>Araçlar:</b> Üstteki araçla tuvale dokunarak nokta seçin veya oluşturun. Taşı aracıyla serbest noktaları sürükleyin, boş alanı sürükleyerek kaydırın, iki parmakla veya tekerlekle yakınlaştırın.</p>
+  <p>Cebir listesinde renkli noktaya dokunmak nesneyi gizler/gösterir; tanıma dokunmak onu düzenleme için girişe alır.</p>
+  <button class="tool on" onclick="document.getElementById('help').style.display='none'">Kapat</button>
+</div></div>
+<script>
+"use strict";
+// ---------- Parser ----------
+function tokenize(s){
+  const t=[];let i=0;
+  s=s.replace(/·|×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'pi').replace(/²/g,'^2').replace(/³/g,'^3');
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue}
+    if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;
+      if((s[j]==='e'||s[j]==='E')&&/[0-9+-]/.test(s[j+1]||'')&&/[0-9]/.test(s[j+1]==='+'||s[j+1]==='-'?s[j+2]||'':s[j+1])){j+=2;while(j<s.length&&/[0-9]/.test(s[j]))j++}
+      t.push({k:'num',v:parseFloat(s.slice(i,j))});i=j;continue}
+    if(/[A-Za-zÇçĞğİıÖöŞşÜü_]/.test(c)){let j=i;while(j<s.length&&/[A-Za-z0-9ÇçĞğİıÖöŞşÜü_']/.test(s[j]))j++;t.push({k:'id',v:s.slice(i,j)});i=j;continue}
+    if('+-*/^(),=<>'.includes(c)){t.push({k:'op',v:c});i++;continue}
+    throw new Error('Tanınmayan karakter: '+c);
+  }
+  return t;
+}
+const FN1={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,arcsin:Math.asin,arccos:Math.acos,arctan:Math.atan,
+  sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,sqrt:Math.sqrt,karekök:Math.sqrt,abs:Math.abs,ln:Math.log,log:Math.log10,exp:Math.exp,
+  floor:Math.floor,ceil:Math.ceil,round:Math.round,sign:Math.sign,sec:x=>1/Math.cos(x),csc:x=>1/Math.sin(x),cot:x=>1/Math.tan(x)};
+function parse(src){
+  const t=tokenize(src);let p=0;
+  const peek=()=>t[p], isOp=v=>t[p]&&t[p].k==='op'&&t[p].v===v;
+  const eat=v=>{if(!isOp(v))throw new Error("'"+v+"' bekleniyordu");p++};
+  function expr(){let a=term();while(isOp('+')||isOp('-')){const o=t[p++].v;a={k:'bin',o,a,b:term()}}return a}
+  function startsAtom(){const x=peek();return x&&(x.k==='num'||x.k==='id'||(x.k==='op'&&x.v==='('))}
+  function term(){let a=unary();
+    for(;;){if(isOp('*')||isOp('/')){const o=t[p++].v;a={k:'bin',o,a,b:unary()}}
+      else if(startsAtom()){a={k:'bin',o:'*',a,b:power()}} else break}
+    return a}
+  function unary(){if(isOp('-')){p++;return{k:'neg',a:unary()}}if(isOp('+')){p++;return unary()}return power()}
+  function power(){const a=atom();if(isOp('^')){p++;return{k:'bin',o:'^',a,b:unary()}}return a}
+  function atom(){const x=t[p];if(!x)throw new Error('İfade eksik');
+    if(x.k==='num'){p++;return{k:'num',v:x.v}}
+    if(x.k==='id'){p++;
+      if(isOp('(')){p++;const args=[];if(!isOp(')')){args.push(expr());while(isOp(',')){p++;args.push(expr())}}eat(')');return{k:'call',n:x.v,args}}
+      return{k:'var',n:x.v}}
+    if(isOp('(')){p++;const a=expr();if(isOp(',')){p++;const b=expr();eat(')');return{k:'pt',a,b}}eat(')');return a}
+    throw new Error("Beklenmeyen '"+x.v+"'")}
+  const r=expr();if(p<t.length)throw new Error("Beklenmeyen '"+t[p].v+"'");return r;
+}
+function deps(n,out=new Set()){if(!n)return out;
+  if(n.k==='var')out.add(n.n);if(n.k==='call'){out.add(n.n);n.args.forEach(a=>deps(a,out))}
+  ['a','b'].forEach(k=>n[k]&&deps(n[k],out));return out}
+
+// ---------- Geometry values ----------
+const P=(x,y)=>({t:'pt',x,y});
+const isPt=v=>v&&v.t==='pt', isNum=v=>typeof v==='number';
+const isLin=v=>v&&(v.t==='line'||v.t==='seg'||v.t==='ray');
+function lineCoefs(l){const a=l.q.y-l.p.y,b=l.p.x-l.q.x;return{a,b,c:a*l.p.x+b*l.p.y}}
+function circleFrom3(A,B,C){const d=2*(A.x*(B.y-C.y)+B.x*(C.y-A.y)+C.x*(A.y-B.y));if(Math.abs(d)<1e-12)throw new Error('Noktalar doğrusal');
+  const a2=A.x*A.x+A.y*A.y,b2=B.x*B.x+B.y*B.y,c2=C.x*C.x+C.y*C.y;
+  const x=(a2*(B.y-C.y)+b2*(C.y-A.y)+c2*(A.y-B.y))/d,y=(a2*(C.x-B.x)+b2*(A.x-C.x)+c2*(B.x-A.x))/d;return{t:'circle',c:P(x,y),r:Math.hypot(A.x-x,A.y-y)}}
+function onPart(l,x,y){if(l.t==='line')return true;const dx=l.q.x-l.p.x,dy=l.q.y-l.p.y,s=((x-l.p.x)*dx+(y-l.p.y)*dy)/(dx*dx+dy*dy);return s>=-1e-9&&(l.t==='ray'||s<=1+1e-9)}
+function intersections(a,b){
+  if(isLin(a)&&isLin(b)){const A=lineCoefs(a),B=lineCoefs(b),d=A.a*B.b-B.a*A.b;if(Math.abs(d)<1e-12)return[];
+    const x=(A.c*B.b-B.c*A.b)/d,y=(A.a*B.c-B.a*A.c)/d;return onPart(a,x,y)&&onPart(b,x,y)?[P(x,y)]:[]}
+  if(isLin(b)&&a.t==='circle')return intersections(b,a);
+  if(isLin(a)&&b.t==='circle'){const dx=a.q.x-a.p.x,dy=a.q.y-a.p.y,fx=a.p.x-b.c.x,fy=a.p.y-b.c.y;
+    const A=dx*dx+dy*dy,B=2*(fx*dx+fy*dy),C=fx*fx+fy*fy-b.r*b.r,D=B*B-4*A*C;if(D<0)return[];
+    return[(-B-Math.sqrt(D))/(2*A),(-B+Math.sqrt(D))/(2*A)].map(s=>P(a.p.x+s*dx,a.p.y+s*dy)).filter(q=>onPart(a,q.x,q.y))}
+  if(a.t==='circle'&&b.t==='circle'){const d=Math.hypot(b.c.x-a.c.x,b.c.y-a.c.y);if(d>a.r+b.r||d<Math.abs(a.r-b.r)||d===0)return[];
+    const l=(a.r*a.r-b.r*b.r+d*d)/(2*d),h=Math.sqrt(Math.max(0,a.r*a.r-l*l)),ux=(b.c.x-a.c.x)/d,uy=(b.c.y-a.c.y)/d,mx=a.c.x+l*ux,my=a.c.y+l*uy;
+    return[P(mx-h*uy,my+h*ux),P(mx+h*uy,my-h*ux)]}
+  const fa=asFunc(a),fb=asFunc(b);
+  if(fa&&fb)return roots(x=>fa(x)-fb(x)).map(x=>P(x,fa(x)));
+  if(fa&&isLin(b)){const L=lineCoefs(b);if(Math.abs(L.b)<1e-12){const x=L.c/L.a;return[P(x,fa(x))]}
+    return roots(x=>fa(x)-(L.c-L.a*x)/L.b).map(x=>P(x,fa(x))).filter(q=>onPart(b,q.x,q.y))}
+  if(fb&&isLin(a))return intersections(b,a);
+  throw new Error('Bu nesneler için kesişim desteklenmiyor');
+}
+function asFunc(v){return v&&v.t==='fn'?v.f:null}
+function roots(f,lo,hi){lo=lo??view.xmin-Math.abs(view.xmax-view.xmin);hi=hi??view.xmax+Math.abs(view.xmax-view.xmin);
+  const N=2000,res=[];let px=lo,pv=f(lo);
+  for(let i=1;i<=N;i++){const x=lo+(hi-lo)*i/N,v=f(x);
+    if(isFinite(pv)&&isFinite(v)){
+      if(pv===0)res.push(px);
+      else if(pv*v<0){let a=px,b=x,fa=pv;for(let k=0;k<60;k++){const m=(a+b)/2,fm=f(m);if(fa*fm<=0)b=m;else{a=m;fa=fm}}
+        const r=(a+b)/2;if(Math.abs(f(r))<1e-6*(1+Math.abs(pv-v)))res.push(r)}}
+    px=x;pv=v}
+  return res.filter((r,i)=>i===0||Math.abs(r-res[i-1])>1e-7)}
+const deriv=f=>x=>{const h=1e-5*Math.max(1,Math.abs(x));return(f(x+h)-f(x-h))/(2*h)};
+function integrate(f,a,b){const n=1000,h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3}
+function polyArea(ps){let s=0;for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length];s+=a.x*b.y-b.x*a.y}return Math.abs(s)/2}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function lineThrough(p,dx,dy){return{t:'line',p,q:P(p.x+dx,p.y+dy)}}
+
+const norm=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c');
+const CMD={
+  dogru:a=>{if(isPt(a[1]))return{t:'line',p:a[0],q:a[1]};throw new Error('Doğru(A,B)')}, line:'dogru',
+  dogruparcasi:a=>({t:'seg',p:a[0],q:a[1]}), segment:'dogruparcasi',
+  isin:a=>({t:'ray',p:a[0],q:a[1]}), ray:'isin',
+  cember:a=>{if(a.length===3)return circleFrom3(a[0],a[1],a[2]);if(isNum(a[1]))return{t:'circle',c:a[0],r:Math.abs(a[1])};return{t:'circle',c:a[0],r:dist(a[0],a[1])}}, circle:'cember',
+  cokgen:a=>({t:'poly',pts:a}), polygon:'cokgen',
+  ortanokta:a=>{if(a.length===1&&a[0].t==='seg')a=[a[0].p,a[0].q];return P((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2)}, midpoint:'ortanokta',
+  uzaklik:a=>{if(isPt(a[1]))return dist(a[0],a[1]);const L=lineCoefs(a[1]);return Math.abs(L.a*a[0].x+L.b*a[0].y-L.c)/Math.hypot(L.a,L.b)}, distance:'uzaklik',
+  uzunluk:a=>a[0].t==='seg'?dist(a[0].p,a[0].q):Math.hypot(a[0].x,a[0].y), length:'uzunluk',
+  egim:a=>{const l=a[0];if(l.t==='fn')return deriv(l.f)(a[1]);return(l.q.y-l.p.y)/(l.q.x-l.p.x)}, slope:'egim',
+  dik:a=>{const l=a[1];return lineThrough(a[0],-(l.q.y-l.p.y),l.q.x-l.p.x)}, perpendicular:'dik',
+  paralel:a=>{const l=a[1];return lineThrough(a[0],l.q.x-l.p.x,l.q.y-l.p.y)}, parallel:'paralel',
+  kesisim:a=>{const r=intersections(a[0],a[1]),i=(a[2]||1)-1;if(!r[i])throw new Error('Kesişim yok');return r[i]}, intersect:'kesisim',
+  alan:a=>{const v=a[0];if(v.t==='poly')return polyArea(v.pts);if(v.t==='circle')return Math.PI*v.r*v.r;throw new Error('Alan: çokgen/çember')}, area:'alan',
+  cevre:a=>{const v=a[0];if(v.t==='circle')return 2*Math.PI*v.r;let s=0;v.pts.forEach((p,i)=>s+=dist(p,v.pts[(i+1)%v.pts.length]));return s}, perimeter:'cevre',
+  aci:a=>{const[A,B,C]=a;let g=Math.atan2(C.y-B.y,C.x-B.x)-Math.atan2(A.y-B.y,A.x-B.x);g=Math.abs(g)*180/Math.PI;return g>180?360-g:g}, angle:'aci',
+  turev:a=>{const f=asFunc(a[0]);return{t:'fn',f:deriv(f)}}, derivative:'turev',
+  integral:a=>{const f=asFunc(a[0]);if(a.length>=3)return integrate(f,a[1],a[2]);throw new Error('İntegral(f,a,b)')},
+  kok:a=>{const f=asFunc(a[0]);const r=roots(f,a[1],a[2]);if(!r.length)throw new Error('Kök bulunamadı');return{t:'pts',pts:r.map(x=>P(x,0))}}, root:'kok',
+  ekstremum:a=>{const f=asFunc(a[0]);const r=roots(deriv(f));if(!r.length)throw new Error('Ekstremum yok');return{t:'pts',pts:r.map(x=>P(x,f(x)))}}, extremum:'ekstremum',
+  min:a=>Math.min(...a), max:a=>Math.max(...a)
+};
+function getCmd(n){let c=CMD[norm(n)];if(typeof c==='string')c=CMD[c];return c}
+
+// ---------- Evaluation ----------
+function evalNode(n,env){
+  switch(n.k){
+    case'num':return n.v;
+    case'pt':{const a=evalNode(n.a,env),b=evalNode(n.b,env);if(!isNum(a)||!isNum(b))throw new Error('Koordinat sayı olmalı');return P(a,b)}
+    case'neg':{const a=evalNode(n.a,env);return isPt(a)?P(-a.x,-a.y):-a}
+    case'var':{
+      if(env.vars&&n.n in env.vars)return env.vars[n.n];
+      const o=objByName(n.n);if(o){if(o.err)throw new Error(n.n+' tanımsız');return o.val}
+      if(n.n==='pi')return Math.PI;if(n.n==='e')return Math.E;
+      throw new Error('Bilinmeyen: '+n.n)}
+    case'bin':{const a=evalNode(n.a,env),b=evalNode(n.b,env);
+      if(isPt(a)||isPt(b)){
+        if(isPt(a)&&isPt(b)){if(n.o==='+')return P(a.x+b.x,a.y+b.y);if(n.o==='-')return P(a.x-b.x,a.y-b.y);if(n.o==='*')return a.x*b.x+a.y*b.y}
+        if(n.o==='*')return isPt(a)?P(a.x*b,a.y*b):P(b.x*a,b.y*a);
+        if(n.o==='/'&&isPt(a))return P(a.x/b,a.y/b);
+        throw new Error('Nokta işlemi geçersiz')}
+      if(!isNum(a)||!isNum(b))throw new Error('Geçersiz işlem');
+      switch(n.o){case'+':return a+b;case'-':return a-b;case'*':return a*b;case'/':return a/b;case'^':return Math.pow(a,b)}}
+    case'call':{
+      const args=n.args.map(a=>evalNode(a,env));
+      if(FN1[n.n]&&args.length===1&&isNum(args[0]))return FN1[n.n](args[0]);
+      if((n.n==='x'||n.n==='y')&&isPt(args[0]))return args[0][n.n];
+      if(n.n==='nroot')return Math.pow(args[0],1/args[1]);
+      if(n.n==='log'&&args.length===2)return Math.log(args[1])/Math.log(args[0]);
+      const o=objByName(n.n);
+      if(o&&o.val&&o.val.t==='fn'){if(isNum(args[0]))return o.val.f(args[0]);throw new Error(n.n+'(sayı) olmalı')}
+      const c=getCmd(n.n);if(c)return c(args);
+      throw new Error('Bilinmeyen komut: '+n.n)}
+  }
+}
+
+// ---------- Model ----------
+let objs=[];const history=[];
+const PALETTE=['#2563eb','#dc2626','#059669','#9333ea','#d97706','#0891b2','#db2777','#4b5563'];
+let colorIdx=0;
+function objByName(n){return objs.find(o=>o.name===n)}
+function freshName(kind){
+  const used=new Set(objs.map(o=>o.name));
+  let pool=kind==='pt'?'ABCDEFGHIJKLMNOPQRSTUVWZ':kind==='fn'?'fghpqrst':kind==='num'?'abkmnjrstuvw':kind==='poly'?'p':'dlmnhjkcuvw';
+  for(let k=0;;k++)for(const ch of pool){const n=k?ch+k:ch;if(!used.has(n)&&!['x','y','e'].includes(n))return n}
+}
+function snapshot(){history.push(JSON.stringify(objs.map(o=>({name:o.name,src:o.src,color:o.color,hidden:o.hidden,min:o.min,max:o.max}))));if(history.length>100)history.shift()}
+function restore(s){objs=JSON.parse(s).map(o=>({...o}));objs.forEach(o=>o.ast=parseDef(o.src).ast);recompute()}
+function parseDef(src){
+  let m=src.match(/^\s*([A-Za-zÇçĞğİıÖöŞşÜü_][\w'ÇçĞğİıÖöŞşÜü]*)\s*\(\s*x\s*\)\s*=(.*)$/);
+  if(m)return{name:m[1],fn:true,ast:parse(m[2])};
+  m=src.match(/^\s*y\s*=(.*)$/);if(m)return{name:null,fn:true,ast:parse(m[1])};
+  m=src.match(/^\s*([A-Za-zÇçĞğİıÖöŞşÜü_][\w'ÇçĞğİıÖöŞşÜü]*)\s*=(.*)$/);
+  if(m)return{name:m[1],fn:false,ast:parse(m[2])};
+  const ast=parse(src);const d=deps(ast);
+  return{name:null,fn:d.has('x')&&!objByName('x'),ast};
+}
+function compute(o){
+  try{
+    o.err=null;
+    if(o.fn){const ast=o.ast;const f=x=>{try{const v=evalNode(ast,{vars:{x}});return isNum(v)?v:NaN}catch(e){return NaN}};
+      evalNode(ast,{vars:{x:0.5}});o.val={t:'fn',f}}
+    else o.val=evalNode(o.ast,{});
+    if(o.val&&o.val.t==='fn'&&!o.fn)o.fn=false;
+    if(isNum(o.val)&&!isFinite(o.val)&&!isNaN(o.val))throw new Error('Sonsuz');
+  }catch(e){o.err=e.message;o.val=null}
+}
+function recompute(){
+  // simple topological order: repeat passes so later definitions can be used earlier
+  objs.forEach(o=>{o.val=null;o.err='…'});
+  for(let pass=0;pass<4;pass++)objs.forEach(compute);
+  render();renderList();save();
+}
+function addDef(src,opts={}){
+  src=src.trim();if(!src)return;
+  const d=parseDef(src);
+  const existing=d.name&&objByName(d.name);
+  snapshot();
+  if(existing){existing.src=src;existing.ast=d.ast;existing.fn=d.fn;compute(existing);if(existing.err){const e=existing.err;history.length&&restore(history.pop());throw new Error(e)}recompute();return existing}
+  const o={name:d.name,src,ast:d.ast,fn:d.fn,color:opts.color||PALETTE[colorIdx++%PALETTE.length],hidden:false};
+  objs.push(o);compute(o);
+  if(o.err){objs.pop();history.pop();throw new Error(o.err)}
+  if(!o.name){const kind=o.val.t==='fn'?'fn':isNum(o.val)?'num':o.val.t;o.name=freshName(kind);
+    o.src=o.fn?o.name+'(x)='+src.replace(/^\s*y\s*=/,''):o.name+'='+src}
+  if(isPt(o.val))o.color=opts.color||'#1d4ed8';
+  if(isNum(o.val)&&isFreeNumber(o)){const v=o.val;o.min=Math.min(-5,Math.floor(v-5));o.max=Math.max(5,Math.ceil(v+5))}
+  recompute();return o;
+}
+const isFreePoint=o=>o.ast&&o.ast.k==='pt'&&isLit(o.ast.a)&&isLit(o.ast.b);
+const isLit=n=>n.k==='num'||(n.k==='neg'&&n.a.k==='num');
+const isFreeNumber=o=>!o.fn&&o.ast&&isLit(o.ast);
+function lineEq(L){let a=L.a,b=L.b,c=L.c;if(a<0||(a===0&&b<0)){a=-a;b=-b;c=-c}
+  let t='';if(Math.abs(a)>1e-12)t=(Math.abs(a-1)<1e-12?'':fmt(a))+'x';
+  if(Math.abs(b)>1e-12)t+=(t?(b<0?' − ':' + '):(b<0?'−':''))+(Math.abs(Math.abs(b)-1)<1e-12?'':fmt(Math.abs(b)))+'y';
+  return t+' = '+fmt(c)}
+const fmt=v=>{if(!isFinite(v))return String(v);const r=Math.round(v*100)/100;return(Object.is(r,-0)?0:r).toString().replace('.',',')};
+function describe(o){
+  if(o.err)return'';const v=o.val;
+  if(isNum(v))return o.name+' = '+fmt(v);
+  if(isPt(v))return o.name+' = ('+fmt(v.x)+'; '+fmt(v.y)+')';
+  if(v.t==='fn')return o.name+'(x) = '+o.src.replace(/^[^=]*=/,'').trim();
+  if(isLin(v)){const L=lineCoefs(v);const nm={line:'Doğru',seg:'Doğru parçası',ray:'Işın'}[v.t];
+    if(v.t==='seg')return o.name+': '+nm+', uzunluk '+fmt(dist(v.p,v.q));
+    return o.name+': '+lineEq(L)}
+  if(v.t==='circle')return o.name+': (x − '+fmt(v.c.x)+')² + (y − '+fmt(v.c.y)+')² = '+fmt(v.r*v.r);
+  if(v.t==='poly')return o.name+': Çokgen, alan '+fmt(polyArea(v.pts));
+  if(v.t==='pts')return o.name+': '+v.pts.map(p=>'('+fmt(p.x)+'; '+fmt(p.y)+')').join(', ');
+  return o.name;
+}
+
+// ---------- View / drawing ----------
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),wrap=document.getElementById('cv');
+let W=0,H=0,dpr=1;
+const view={cx:0,cy:0,scale:50,get xmin(){return this.cx-W/2/this.scale},get xmax(){return this.cx+W/2/this.scale},get ymin(){return this.cy-H/2/this.scale},get ymax(){return this.cy+H/2/this.scale}};
+const sx=x=>W/2+(x-view.cx)*view.scale, sy=y=>H/2-(y-view.cy)*view.scale;
+const wx=X=>view.cx+(X-W/2)/view.scale, wy=Y=>view.cy-(Y-H/2)/view.scale;
+function resize(){dpr=window.devicePixelRatio||1;W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*dpr;cv.height=H*dpr;render()}
+function gridStep(){const raw=70/view.scale,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return m<=1?p:m<=2?2*p:m<=5?5*p:10*p}
+function render(){
+  if(!W)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const st=gridStep(),minor=st/5;
+  ctx.lineWidth=1;
+  ctx.strokeStyle='#f1efea';drawGrid(minor);
+  ctx.strokeStyle='#dedad2';drawGrid(st);
+  // axes
+  ctx.strokeStyle='#374151';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(0,sy(0)+.5);ctx.lineTo(W,sy(0)+.5);ctx.moveTo(sx(0)+.5,0);ctx.lineTo(sx(0)+.5,H);ctx.stroke();
+  ctx.fillStyle='#4b5563';ctx.font='11px system-ui';
+  const ay=Math.min(Math.max(sy(0)+14,14),H-4),ax=Math.min(Math.max(sx(0)-4,30),W-4);
+  ctx.textAlign='center';for(let x=Math.ceil(view.xmin/st)*st;x<=view.xmax;x+=st){if(Math.abs(x)<st/2)continue;ctx.fillText(fmt(+x.toPrecision(10)),sx(x),ay)}
+  ctx.textAlign='right';for(let y=Math.ceil(view.ymin/st)*st;y<=view.ymax;y+=st){if(Math.abs(y)<st/2)continue;ctx.fillText(fmt(+y.toPrecision(10)),ax,sy(y)+4)}
+  ctx.textAlign='left';
+  const order=o=>!o.val?9:o.val.t==='poly'?0:isPt(o.val)||o.val.t==='pts'?3:1;
+  [...objs].sort((a,b)=>order(a)-order(b)).forEach(o=>{if(!o.hidden&&o.val&&!o.err)drawObj(o)});
+}
+function drawGrid(s){ctx.beginPath();
+  for(let x=Math.ceil(view.xmin/s)*s;x<=view.xmax;x+=s){const X=Math.round(sx(x))+.5;ctx.moveTo(X,0);ctx.lineTo(X,H)}
+  for(let y=Math.ceil(view.ymin/s)*s;y<=view.ymax;y+=s){const Y=Math.round(sy(y))+.5;ctx.moveTo(0,Y);ctx.lineTo(W,Y)}ctx.stroke()}
+function drawLabel(o,X,Y){ctx.fillStyle=o.color;ctx.font='bold 13px system-ui';ctx.fillText(o.name,X+7,Y-7)}
+function drawPt(p,color,sel,big){const X=sx(p.x),Y=sy(p.y);ctx.beginPath();ctx.arc(X,Y,big?5.5:4.5,0,7);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=sel?3:1.2;ctx.strokeStyle=sel?'#f59e0b':'#fff';ctx.stroke()}
+function clipLine(l){const dx=l.q.x-l.p.x,dy=l.q.y-l.p.y;const big=4*(Math.abs(view.xmax-view.xmin)+Math.abs(view.ymax-view.ymin)+Math.abs(view.cx)+Math.abs(view.cy))/Math.hypot(dx,dy);
+  const s0=l.t==='line'?-big:0,s1=l.t==='seg'?1:big;return[P(l.p.x+s0*dx,l.p.y+s0*dy),P(l.p.x+s1*dx,l.p.y+s1*dy)]}
+function drawObj(o){
+  const v=o.val,sel=selected.includes(o)||o===hoverSel;ctx.strokeStyle=o.color;ctx.lineWidth=sel?3.5:2.2;
+  if(isPt(v)){drawPt(v,isFreePoint(o)?o.color:'#4b5563',sel,isFreePoint(o));drawLabel(o,sx(v.x),sy(v.y));return}
+  if(v.t==='pts'){v.pts.forEach(p=>drawPt(p,'#4b5563',sel));if(v.pts[0])drawLabel(o,sx(v.pts[0].x),sy(v.pts[0].y));return}
+  if(v.t==='fn'){plotFn(v.f);return}
+  if(isLin(v)){const[a,b]=clipLine(v);ctx.beginPath();ctx.moveTo(sx(a.x),sy(a.y));ctx.lineTo(sx(b.x),sy(b.y));ctx.stroke();
+    const m=v.t==='seg'?P((v.p.x+v.q.x)/2,(v.p.y+v.q.y)/2):v.q;drawLabel(o,sx(m.x),sy(m.y));return}
+  if(v.t==='circle'){ctx.beginPath();ctx.arc(sx(v.c.x),sy(v.c.y),v.r*view.scale,0,7);ctx.stroke();drawLabel(o,sx(v.c.x+v.r*.707),sy(v.c.y+v.r*.707));return}
+  if(v.t==='poly'){ctx.beginPath();v.pts.forEach((p,i)=>i?ctx.lineTo(sx(p.x),sy(p.y)):ctx.moveTo(sx(p.x),sy(p.y)));ctx.closePath();
+    ctx.globalAlpha=.18;ctx.fillStyle=o.color;ctx.fill();ctx.globalAlpha=1;ctx.stroke();
+    const c=v.pts.reduce((a,p)=>P(a.x+p.x/v.pts.length,a.y+p.y/v.pts.length),P(0,0));ctx.fillStyle=o.color;ctx.font='bold 13px system-ui';ctx.fillText(o.name,sx(c.x)-4,sy(c.y)+4)}
+}
+function plotFn(f){
+  const n=Math.ceil(W*1.5);let pen=false,pY=0;ctx.beginPath();
+  for(let i=0;i<=n;i++){const X=i*W/n,y=f(wx(X)),Y=sy(y);
+    if(!isFinite(y)||Math.abs(Y)>1e5){pen=false;continue}
+    if(pen&&Math.abs(Y-pY)>H*1.5){ // probable asymptote
+      const mid=f(wx(X-W/n/2));if(!isFinite(mid)||Math.abs(sy(mid)-(Y+pY)/2)>H/2){pen=false}}
+    if(pen)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);pen=true;pY=Y}
+  ctx.stroke();
+}
+
+// ---------- Algebra list ----------
+const listEl=document.getElementById('list'),inp=document.getElementById('inp'),msgEl=document.getElementById('msg');
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderList(){
+  listEl.innerHTML='';
+  if(!objs.length){listEl.innerHTML='<div style="padding:14px;color:#6b7280;font-size:13px">Henüz nesne yok. Aşağıya <b>f(x)=x^2</b> gibi bir ifade yazın veya üstteki araçlarla tuvale dokunun.</div>';return}
+  objs.forEach(o=>{
+    const d=document.createElement('div');d.className='item'+(selected.includes(o)?' sel':'');
+    const dot=document.createElement('div');dot.className='dot';dot.style.borderColor=o.color;dot.style.background=o.hidden?'#fff':o.color;
+    dot.onclick=()=>{o.hidden=!o.hidden;render();renderList();save()};
+    const tx=document.createElement('div');tx.className='txt';
+    tx.innerHTML=o.err?esc(o.src)+'<div class="err">'+esc(o.err)+'</div>':esc(describe(o))+(o.src.replace(/\s/g,'')!==describe(o).replace(/\s/g,'')&&!isFreePoint(o)&&!isFreeNumber(o)&&!(o.val&&o.val.t==='fn')?'<div class="def">'+esc(o.src)+'</div>':'');
+    tx.onclick=()=>{inp.value=o.src;inp.focus()};
+    if(isFreeNumber(o)&&isNum(o.val)){const r=document.createElement('input');r.type='range';r.min=o.min;r.max=o.max;r.step=(o.max-o.min)/200;r.value=o.val;
+      r.oninput=()=>{const v=Math.round(+r.value*100)/100;o.src=o.name+'='+v;o.ast=parse(String(v));recomputeFast();tx.firstChild.textContent=describe(o)};
+      r.onpointerdown=()=>snapshot();tx.appendChild(r)}
+    const col=document.createElement('button');col.textContent='🎨';col.title='Renk';col.onclick=()=>{o.color=PALETTE[(PALETTE.indexOf(o.color)+1)%PALETTE.length];render();renderList();save()};
+    const del=document.createElement('button');del.textContent='✕';del.title='Sil';del.onclick=()=>{snapshot();removeObj(o)};
+    d.append(dot,tx,col,del);listEl.appendChild(d)});
+}
+function recomputeFast(){for(let pass=0;pass<2;pass++)objs.forEach(compute);render();save()}
+function removeObj(o){
+  const gone=new Set([o.name]);let changed=true;
+  while(changed){changed=false;objs.forEach(x=>{if(!gone.has(x.name)&&[...deps(x.ast)].some(n=>gone.has(n))){gone.add(x.name);changed=true}})}
+  objs=objs.filter(x=>!gone.has(x.name));selected=selected.filter(x=>!gone.has(x.name));recompute();
+}
+function submit(){
+  msgEl.textContent='';
+  try{addDef(inp.value);inp.value=''}catch(e){msgEl.textContent='Hata: '+e.message}
+}
+document.getElementById('go').onclick=submit;
+inp.addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
+
+// ---------- Tools / interaction ----------
+let tool='move',selected=[],hoverSel=null;
+const NEED={line:2,segment:2,ray:2,circle:2,midpoint:2,intersect:2};
+const HINT={move:'Noktaları sürükleyin, boş alanı kaydırın',point:'Nokta koymak için dokunun',line:'İki nokta seçin',segment:'İki nokta seçin',ray:'Başlangıç ve yön noktası seçin',
+  circle:'Merkez, sonra çember üzerindeki nokta',midpoint:'İki nokta seçin',polygon:'Köşeleri seçin, ilk noktaya dönerek kapatın',intersect:'Kesişen iki nesne seçin',delete:'Silinecek nesneye dokunun'};
+document.querySelectorAll('.tool[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;selected=[];document.querySelectorAll('.tool[data-t]').forEach(x=>x.classList.toggle('on',x===b));setHint();render();renderList()});
+function setHint(){document.getElementById('hint').textContent=HINT[tool]+(selected.length?' ('+selected.length+' seçili)':'')}
+function hit(X,Y,filter){
+  let best=null,bd=14;
+  for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(o.hidden||!o.val||o.err)continue;if(filter&&!filter(o))continue;
+    const v=o.val;let d=Infinity;
+    if(isPt(v))d=Math.hypot(sx(v.x)-X,sy(v.y)-Y)-6;
+    else if(v.t==='fn'){const y=v.f(wx(X));if(isFinite(y))d=Math.abs(sy(y)-Y)/Math.sqrt(1+Math.pow(deriv(v.f)(wx(X)),2))}
+    else if(isLin(v)){const ax=sx(v.p.x),ay=sy(v.p.y),bx=sx(v.q.x),by=sy(v.q.y),dx=bx-ax,dy=by-ay;let s=((X-ax)*dx+(Y-ay)*dy)/(dx*dx+dy*dy);
+      if(v.t!=='line')s=Math.max(0,v.t==='seg'?Math.min(1,s):s);d=Math.hypot(ax+s*dx-X,ay+s*dy-Y)}
+    else if(v.t==='circle')d=Math.abs(Math.hypot(sx(v.c.x)-X,sy(v.c.y)-Y)-v.r*view.scale);
+    else if(v.t==='poly'){if(insidePoly(v.pts,wx(X),wy(Y)))d=10}
+    if(isPt(v))d-=4; // prefer points
+    if(d<bd){bd=d;best=o}}
+  return best}
+function insidePoly(ps,x,y){let c=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const a=ps[i],b=ps[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)c=!c}return c}
+const ptName=o=>o.name;
+function getOrMakePoint(X,Y){
+  const h=hit(X,Y,o=>isPt(o.val));if(h)return h;
+  // point on object?
+  const on=hit(X,Y,o=>!isPt(o.val)&&o.val.t!=='poly'&&o.val.t!=='pts');
+  let x=wx(X),y=wy(Y);
+  const st=gridStep()/5;const gx=Math.round(x/st)*st,gy=Math.round(y/st)*st;
+  if(Math.hypot(sx(gx)-X,sy(gy)-Y)<8){x=gx;y=gy}
+  if(on&&on.val.t==='fn'){y=on.val.f(x)}
+  return addDef(freshName('pt')+'=('+r4(x)+','+r4(y)+')');
+}
+const r4=v=>Math.round(v*1e4)/1e4;
+function toolTap(X,Y){
+  msgEl.textContent='';
+  try{
+    if(tool==='point'){getOrMakePoint(X,Y);return}
+    if(tool==='delete'){const h=hit(X,Y);if(h){snapshot();removeObj(h)}return}
+    if(tool==='intersect'){const h=hit(X,Y,o=>!isPt(o.val));if(!h)return;if(!selected.includes(h))selected.push(h);
+      if(selected.length===2){const[a,b]=selected;const n=intersections(a.val,b.val).length;selected=[];
+        if(!n)msgEl.textContent='Kesişim yok';
+        for(let i=1;i<=n;i++)addDef(freshName('pt')+'=Kesişim('+a.name+','+b.name+(n>1?','+i:'')+')')}
+      setHint();render();renderList();return}
+    const p=getOrMakePoint(X,Y);
+    if(tool==='polygon'){if(selected.length>=3&&p===selected[0]){addDef('Çokgen('+selected.map(ptName).join(',')+')');selected=[]}else if(!selected.includes(p))selected.push(p);setHint();render();renderList();return}
+    if(selected.includes(p))return;selected.push(p);
+    if(selected.length===NEED[tool]){const[a,b]=selected.map(ptName);selected=[];
+      const cmd={line:'Doğru',segment:'DoğruParçası',ray:'Işın',circle:'Çember',midpoint:'OrtaNokta'}[tool];addDef(cmd+'('+a+','+b+')')}
+    setHint();render();renderList();
+  }catch(e){msgEl.textContent='Hata: '+e.message}
+}
+// pointer handling: drag points, pan, pinch
+const ptrs=new Map();let drag=null,pinch=null,moved=false,downPos=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});moved=false;downPos={x:e.offsetX,y:e.offsetY};
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),scale:view.scale,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,wx:wx((a.x+b.x)/2),wy:wy((a.y+b.y)/2)};drag=null;return}
+  if(tool==='move'){const h=hit(e.offsetX,e.offsetY,o=>isPt(o.val)&&isFreePoint(o));
+    if(h){snapshot();drag={o:h}}else drag={pan:true,cx:view.cx,cy:view.cy,x:e.offsetX,y:e.offsetY}}
+  else drag={pan:true,cx:view.cx,cy:view.cy,x:e.offsetX,y:e.offsetY}});
+cv.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+  if(downPos&&Math.hypot(e.offsetX-downPos.x,e.offsetY-downPos.y)>5)moved=true;
+  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);view.scale=Math.min(5000,Math.max(2,pinch.scale*d/pinch.d));
+    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;view.cx=pinch.wx-(mx-W/2)/view.scale;view.cy=pinch.wy+(my-H/2)/view.scale;render();return}
+  if(!drag||!moved)return;
+  if(drag.o){let x=wx(e.offsetX),y=wy(e.offsetY);const st=gridStep()/5,gx=Math.round(x/st)*st,gy=Math.round(y/st)*st;if(Math.hypot(sx(gx)-e.offsetX,sy(gy)-e.offsetY)<7){x=gx;y=gy}
+    drag.o.src=drag.o.name+'=('+r4(x)+','+r4(y)+')';drag.o.ast=parse('('+r4(x)+','+r4(y)+')');recomputeFast();liveList()}
+  else if(drag.pan){view.cx=drag.cx-(e.offsetX-drag.x)/view.scale;view.cy=drag.cy+(e.offsetY-drag.y)/view.scale;render()}});
+let listTimer=null;function liveList(){if(listTimer)return;listTimer=setTimeout(()=>{listTimer=null;renderList()},60)}
+function endPtr(e){const wasPinch=!!pinch;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+  if(!moved&&!wasPinch&&drag&&ptrs.size===0&&tool!=='move')toolTap(e.offsetX,e.offsetY);
+  if(drag&&drag.o&&!moved)history.pop();
+  if(ptrs.size===0){drag=null;renderList();save()}}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,e.deltaY<0?1.15:1/1.15)},{passive:false});
+function zoomAt(X,Y,k){const x=wx(X),y=wy(Y);view.scale=Math.min(5000,Math.max(2,view.scale*k));view.cx=x-(X-W/2)/view.scale;view.cy=y+(Y-H/2)/view.scale;render()}
+document.getElementById('zin').onclick=()=>zoomAt(W/2,H/2,1.3);
+document.getElementById('zout').onclick=()=>zoomAt(W/2,H/2,1/1.3);
+document.getElementById('home').onclick=()=>{view.cx=0;view.cy=0;view.scale=Math.min(W,H)/12;render()};
+document.getElementById('undo').onclick=()=>{if(history.length){restore(history.pop());selected=[]}};
+document.getElementById('clear').onclick=()=>{if(!objs.length)return;if(confirm('Tüm nesneler silinsin mi?')){snapshot();objs=[];selected=[];recompute()}};
+document.getElementById('helpBtn').onclick=()=>document.getElementById('help').style.display='flex';
+document.getElementById('help').onclick=e=>{if(e.target.id==='help')e.target.style.display='none'};
+document.getElementById('toggleSide').onclick=()=>{document.getElementById('side').classList.toggle('hidden');setTimeout(resize,0)};
+
+// ---------- Persistence ----------
+function save(){try{localStorage.setItem('grafiklab',JSON.stringify({objs:objs.map(o=>({name:o.name,src:o.src,color:o.color,hidden:o.hidden,min:o.min,max:o.max})),view:{cx:view.cx,cy:view.cy,scale:view.scale}}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('grafiklab')||'null');if(!s)return false;
+  objs=s.objs.map(o=>{const d=parseDef(o.src);return{...o,ast:d.ast,fn:d.fn}});Object.assign(view,s.view);return true}catch(e){objs=[];return false}}
+
+window.addEventListener('resize',resize);
+new ResizeObserver(resize).observe(wrap);
+resize();
+if(!load()){view.scale=Math.min(W,H)/12||50;
+  ['f(x)=x^2/4-1','a=1','g(x)=a*sin(x)'].forEach(s=>{try{addDef(s)}catch(e){}});history.length=0}
+recompute();setHint();
+</script>
+</body>
+</html>
